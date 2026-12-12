@@ -19,7 +19,8 @@ The same model can describe one machine, a production area, or a plant. Equipmen
 ```mermaid
 flowchart LR
     R[Real automation systems] --> C[Industrial automation connectors]
-    C --> W[Industrial world model]
+    C --> D[Event retention and quality checks]
+    D --> W[Industrial world model]
     C --> P[Agent platform]
     P --> A[Intelligent automation agent]
     W -->|scenario model and state| A
@@ -45,7 +46,7 @@ The engineering program consists of six projects with defined responsibilities:
 | --- | --- |
 | `industrial-automation-connectors` | Connect PLC, MES, SCADA, robots, and other automation systems. Normalize telemetry, events, and available actions for upper layers. This project does not own agent reasoning, runtime, or permissions. |
 | `industrial-world-model` | Define and maintain the shared model of equipment, processes, states, relationships, and constraints. Calibrate scenario models against real operating data, and expose them to agents and the simulation platform through a stable interface. |
-| `simulation-platform` | Design the simulation solution for each pilot, integrate a selected simulation engine, and build and run future scenarios. The engine is not yet selected; adapters are one implementation component of the platform. |
+| `simulation-platform` | Prefer SimPy for the discrete pilot. Combine snapshots, behavior models and paired inputs to compare policies. |
 | `automation-agent` | Read scenario states, relationships, and constraints through the world-model interface. Implement the core intelligence: understand scenarios, learn the mapping between real operations and simulation, plan tasks, interpret simulation results, and improve strategies. |
 | `automation-agent-platform` | Run and coordinate agents, tools, and workflows. Manage runtime, permissions, execution controls, and audit records. |
 | `scenario-evaluation` | Compare simulated predictions with real outcomes. Maintain test scenarios, metrics, regression checks, and evaluations of models and agents. |
@@ -60,9 +61,9 @@ The engineering program consists of six projects with defined responsibilities:
 
 ## Implementation sequence
 
-1. Connect one automation system through `industrial-automation-connectors` and normalize its states, events, and available operations.
-2. Replay a real shift segment covering two adjacent machines and one handoff. Deliver a traceable workpiece history and a versioned snapshot of equipment state, work in progress, resource occupancy, and unknowns at the handoff.
-3. Design the simulation solution, select a pilot engine, and use `simulation-platform` to connect the model and run defined future scenarios.
-4. Let the agent propose a scenario and interpret the comparison that scenario evaluation produces from simulation results and actual production records.
-5. Use evaluation results to calibrate the model and improve the agent; release validated changes through `automation-agent-platform`.
-6. Extend the same interfaces and evaluation process to additional systems and scenarios.
+Current projects cover industrial connectors, offline two-machine replay and a read-only Q&A prototype. Simulation, evaluation and the agent platform are planned. See the [Delivery backlog](https://github.com/simulator-bot/design-docs/blob/main/ROADMAP.md).
+
+1. Align event timing, quality and query scope. Keep missing observations unknown.
+2. Extract a reusable kernel, retain machining fixtures and verify reuse with MCS, AGV and EAP transfers.
+3. Run paired experiments with shared external inputs. Assess reconstruction, predictive error and policy effects separately.
+4. Audit advice through the platform. Field actions require separate authorization and validation.
